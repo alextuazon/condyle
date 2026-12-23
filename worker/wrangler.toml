@@ -4,8 +4,8 @@ compatibility_date = "2025-01-01"
 
 [vars]
 ALLOW_ORIGIN = "https://alextuazon.github.io"
-SEMESTER_LINK = "plink_REPLACE_ME"
+SEMESTER_LINK = "plink_1UpodE1nAy81biqf1knaWQdq"
 
 [[kv_namespaces]]
 binding = "CODES"
-id = "REPLACE_WITH_KV_ID"
+id = "beee03dd65f04ba6a292a4170aa55b8f"

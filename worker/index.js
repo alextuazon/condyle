@@ -61,7 +61,24 @@ async function check(url, env) {
   return c ? [200, { ok: true, exp: c.exp }] : [401, { ok: false, error: 'invalid or expired token' }];
 }
 
-const routes = { '/session': session, '/claim': claim, '/redeem': redeem, '/check': check };
+// Anonymous daily counters in KV. shortcut: get-then-put is not atomic and KV free tier caps writes at 1000/day, so counts are approximate; move to Analytics Engine if traffic grows.
+const EVENTS = ['view', 'paywall', 'checkout_life', 'checkout_term', 'unlocked'];
+async function event(url, env) {
+  const n = url.searchParams.get('n');
+  if (!EVENTS.includes(n)) return [400, { ok: false }];
+  const k = `stat:${new Date().toISOString().slice(0, 10)}:${n}`;
+  await env.CODES.put(k, String(+(await env.CODES.get(k) || 0) + 1), { expirationTtl: 90 * 86400 });
+  return [200, { ok: true }];
+}
+
+async function stats(url, env) {
+  if (!env.STATS_KEY || url.searchParams.get('key') !== env.STATS_KEY) return [401, { ok: false }];
+  const days = {};
+  for (let i = 0; i < 7; i++) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days[d] = {}; for (const n of EVENTS) { const v = await env.CODES.get(`stat:${d}:${n}`); if (v) days[d][n] = +v; } }
+  return [200, { ok: true, days }];
+}
+
+const routes = { '/e': event, '/stats': stats, '/session': session, '/claim': claim, '/redeem': redeem, '/check': check };
 
 export default {
   async fetch(req, env) {

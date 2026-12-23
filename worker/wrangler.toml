@@ -1,0 +1,11 @@
+name = "condyle-paywall"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOW_ORIGIN = "https://alextuazon.github.io"
+SEMESTER_LINK = "plink_REPLACE_ME"
+
+[[kv_namespaces]]
+binding = "CODES"
+id = "REPLACE_WITH_KV_ID"

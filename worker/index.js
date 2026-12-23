@@ -30,8 +30,19 @@ async function claim(url, env) {
   if (!r.ok) return [402, { ok: false, error: 'session not found' }];
   const s = await r.json();
   if (!['paid', 'no_payment_required'].includes(s.payment_status) || s.status !== 'complete') return [402, { ok: false, error: 'not paid' }];
-  const exp = s.payment_link && s.payment_link === env.SEMESTER_LINK ? s.created + 120 * 86400 : null;
+  const exp = s.metadata?.plan === 'term' || (s.payment_link && s.payment_link === env.SEMESTER_LINK) ? s.created + 120 * 86400 : null;
   return [200, { ok: true, token: await signToken({ sid: id, exp }, env.TOKEN_SECRET), exp }];
+}
+
+// Starts an embedded Checkout session; the page mounts it inline.
+async function session(url, env) {
+  const plan = url.searchParams.get('plan');
+  const price = { life: env.PRICE_LIFE, term: env.PRICE_TERM }[plan];
+  if (!price) return [400, { ok: false, error: 'bad plan' }];
+  const body = new URLSearchParams({ ui_mode: 'embedded_page', mode: 'payment', 'line_items[0][price]': price, 'line_items[0][quantity]': '1', return_url: env.RETURN_URL + '?session_id={CHECKOUT_SESSION_ID}', allow_promotion_codes: 'true', 'metadata[plan]': plan });
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET }, body });
+  const j = await r.json();
+  return r.ok ? [200, { ok: true, secret: j.client_secret }] : [502, { ok: false, error: 'checkout unavailable' }];
 }
 
 async function redeem(url, env) {
@@ -50,7 +61,7 @@ async function check(url, env) {
   return c ? [200, { ok: true, exp: c.exp }] : [401, { ok: false, error: 'invalid or expired token' }];
 }
 
-const routes = { '/claim': claim, '/redeem': redeem, '/check': check };
+const routes = { '/session': session, '/claim': claim, '/redeem': redeem, '/check': check };
 
 export default {
   async fetch(req, env) {

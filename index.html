@@ -468,6 +468,7 @@ dialog::backdrop{background:rgba(27,36,40,.28)}dialog header{display:flex;justif
 #pay .foot{margin:14px 0 0;text-align:center;color:var(--soft);font-size:13px}
 @media(max-width:760px){#pay{border-radius:20px 20px 0 0;margin:auto 0 0;width:100vw;max-width:none;max-height:92vh;overflow:auto}#pay .pwrap{grid-template-columns:1fr;min-height:0}#pay .pside{padding:26px 24px 20px;border-right:0;border-bottom:1px solid var(--line)}#pay .pside h2{font-size:26px;margin-bottom:16px}#pay .gets{gap:8px;font-size:15px}#pay .free{display:none}#pay .pmain{padding:24px 20px 16px}#pay .pstage{min-height:340px}#pay[data-step=checkout] .pside{display:none}}
 @media(prefers-reduced-motion:reduce){#pay,#pay *,#pay::backdrop{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}#pay .tick circle,#pay .tick path{stroke-dashoffset:0}}
+#pay .foot a{color:var(--accent);text-underline-offset:3px}
 
 #bayPlay{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;margin-top:19px;padding:10px 16px 10px 12px;max-width:420px;width:100%;text-align:left;color:var(--ink);background:color-mix(in srgb,var(--bg) 94%,var(--accent));transition:border-color .2s}
 #bayPlay:hover{border-color:var(--accent)}
@@ -976,7 +977,7 @@ THE SOFTWARE.
         <button class="go" id="paydone" type="button">Start exploring</button>
       </div>
     </div>
-    <p class="foot">Payments by Stripe. For study, not clinical decisions.</p>
+    <p class="foot">Payments by Stripe. Questions or a problem with a purchase? <a href="mailto:alexqtuazon@gmail.com">alexqtuazon@gmail.com</a></p>
   </section>
 </div></dialog>
 <dialog id="settings" aria-labelledby="st"><header><h2 id="st">Settings</h2><button class="line" data-act="close">Done</button></header>

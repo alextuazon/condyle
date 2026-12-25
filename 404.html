@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Condyle, an anatomy typing atlas</title>
+<link rel="canonical" href="https://playcondyle.pages.dev/">
+<meta property="og:type" content="website"><meta property="og:title" content="Condyle: learn anatomy by typing"><meta property="og:description" content="Find the structure in blue. Type its name. A 3D anatomy typing atlas for medical students.">
+<meta property="og:image" content="https://playcondyle.pages.dev/og.png?v=2"><meta property="og:url" content="https://playcondyle.pages.dev/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://playcondyle.pages.dev/og.png?v=2">
+<script>
+// Condyle lives at a new address. A browser keeps progress and purchases per address, so they travel along in the link.
+// The new page reads them (src/index.html). Nothing is deleted here. A finished payment (?session_id) and an unlock link (#k) pass through.
+let kept = {};
+try { for (const k of Object.keys(localStorage)) if (k.startsWith('condyle.')) kept[k] = localStorage.getItem(k); } catch {}
+const link = 'https://playcondyle.pages.dev/' + location.search + (Object.keys(kept).length ? '#move=' + encodeURIComponent(JSON.stringify(kept)) : '') + location.hash;
+location.replace(link);
+</script>
+</head>
+<body style="font:18px/1.5 system-ui;margin:15vh auto;max-width:26em;padding:0 20px;color:#101e37;background:#f8faff">
+<p>Condyle has moved to <a id="go" href="https://playcondyle.pages.dev/" style="color:#1249cf">playcondyle.pages.dev</a>. Your progress comes along.</p>
+<script>document.querySelector('#go').href = link;</script>
+</body>
+</html>

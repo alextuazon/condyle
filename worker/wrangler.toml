@@ -3,11 +3,10 @@ main = "index.js"
 compatibility_date = "2025-01-01"
 
 [vars]
-ALLOW_ORIGIN = "https://alextuazon.github.io"
+PAGES = "https://playcondyle.pages.dev/ https://alextuazon.github.io/condyle/"
 SEMESTER_LINK = "plink_1UpodE1nAy81biqf1knaWQdq"
 PRICE_LIFE = "price_1UpotP1nAy81biqfdnvG0Poe"
 PRICE_TERM = "price_1UpotP1nAy81biqf3HCEt2W3"
-RETURN_URL = "https://alextuazon.github.io/condyle/"
 
 [[kv_namespaces]]
 binding = "CODES"

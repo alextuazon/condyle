@@ -35,11 +35,11 @@ async function claim(url, env) {
 }
 
 // Starts an embedded Checkout session; the page mounts it inline.
-async function session(url, env) {
+async function session(url, env, page) {
   const plan = url.searchParams.get('plan');
   const price = { life: env.PRICE_LIFE, term: env.PRICE_TERM }[plan];
   if (!price) return [400, { ok: false, error: 'bad plan' }];
-  const body = new URLSearchParams({ ui_mode: 'embedded_page', mode: 'payment', 'line_items[0][price]': price, 'line_items[0][quantity]': '1', return_url: env.RETURN_URL + '?session_id={CHECKOUT_SESSION_ID}', allow_promotion_codes: 'true', 'metadata[plan]': plan });
+  const body = new URLSearchParams({ ui_mode: 'embedded_page', mode: 'payment', 'line_items[0][price]': price, 'line_items[0][quantity]': '1', return_url: page + '?session_id={CHECKOUT_SESSION_ID}', allow_promotion_codes: 'true', 'metadata[plan]': plan });
   const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET }, body });
   const j = await r.json();
   return r.ok ? [200, { ok: true, secret: j.client_secret }] : [502, { ok: false, error: 'checkout unavailable' }];
@@ -82,12 +82,13 @@ const routes = { '/e': event, '/stats': stats, '/session': session, '/claim': cl
 
 export default {
   async fetch(req, env) {
-    const cors = { 'Access-Control-Allow-Origin': env.ALLOW_ORIGIN, 'Access-Control-Allow-Methods': 'GET, OPTIONS', Vary: 'Origin' };
+    const pages = env.PAGES.split(' '), page = pages.find((p) => new URL(p).origin === req.headers.get('Origin')) || pages[0]; // the addresses Condyle is played at; a buyer returns to the one they came from
+    const cors = { 'Access-Control-Allow-Origin': new URL(page).origin, 'Access-Control-Allow-Methods': 'GET, OPTIONS', Vary: 'Origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
     const h = req.method === 'GET' && routes[url.pathname];
     let status = 404, body = { ok: false, error: 'not found' };
-    if (h) try { [status, body] = await h(url, env); } catch { status = 500; body = { ok: false, error: 'server error' }; }
+    if (h) try { [status, body] = await h(url, env, page); } catch { status = 500; body = { ok: false, error: 'server error' }; }
     return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   },
 };
